@@ -364,18 +364,6 @@
     <button class="app-deck-card" data-deck-slot="2"><span>+</span></button>
     <button class="app-deck-card" data-deck-slot="3"><span>+</span></button>
   </div>
-  <div class="reaction-strip" aria-label="Community reactions">
-    <div class="profile-dot">◉</div>
-    <div class="reaction-user">Jetlepepe [NL]<span id="reaction-time">10/18/24, 5:07 AM</span></div>
-    <div class="reaction-buttons">
-      <button class="reaction-button" data-reaction="eyes">👀 <b>2</b></button>
-      <button class="reaction-button" data-reaction="fire">🦦 <b>5</b></button>
-      <button class="reaction-button" data-reaction="like">👍 <b>8</b></button>
-      <button class="reaction-button active" data-reaction="love">😍 <b>7</b></button>
-      <button class="reaction-button" data-reaction="smile">😊</button>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <section class="modal">
       <div class="modal-head"><div class="modal-title" id="drawer-title">Applications</div><button class="close-button" data-close aria-label="Close">×</button></div>
@@ -906,10 +894,6 @@
       event.currentTarget.textContent = event.currentTarget.textContent === "☆" ? "★" : "☆";
     });
     document.getElementById("screen-menu").addEventListener("click", () => openModal("customize-modal"));
-    document.querySelectorAll("[data-reaction]").forEach(button => button.addEventListener("click", () => {
-      document.querySelectorAll("[data-reaction]").forEach(item => item.classList.remove("active"));
-      button.classList.add("active");
-    }));
     document.getElementById("clock").addEventListener("click", () => { state.clock24 = !state.clock24; saveState(); updateClock(); });
     document.getElementById("open-customize").addEventListener("click", () => openModal("customize-modal"));
     document.getElementById("add-tile").addEventListener("click", () => { openModal("customize-modal"); switchPanel("add"); });
