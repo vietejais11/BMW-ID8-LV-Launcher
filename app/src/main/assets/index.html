@@ -29,6 +29,58 @@
     body { background: radial-gradient(ellipse at 72% 48%, #172332 0, #0b111a 50%, #070b11 100%); }
     button, input, select { font: inherit; }
     button { color: inherit; }
+    /* Reference-inspired neutral ID8 stage */
+    body { background: #020409 !important; }
+    .app-shell { padding: 0 !important; gap: 0 !important; }
+    .sidebar { position: fixed !important; z-index: 12; left: 0; top: 0; bottom: 0; width: 92px !important; flex-basis: 92px !important; height: 100%; padding: 70px 0 46px !important; background: linear-gradient(90deg, #07131f 0, #091724 82%, rgba(9,23,36,.94) 100%) !important; border-right: 1px solid rgba(156,205,236,.08); box-shadow: 16px 0 35px rgba(0,0,0,.18); gap: 5px !important; }
+    .brand, .side-rule { display: none !important; }
+    .side-shortcuts { flex: 1 1 auto; justify-content: center; gap: 7px; }
+    .side-button { width: 78px; min-height: 68px; border: 0; border-radius: 0; opacity: 1; color: #d4dce3; }
+    .side-button .side-icon { width: 28px; height: 25px; transform: none; border: 0 !important; font-size: 17px; }
+    .side-button .side-label { font-size: 9px; opacity: .95; }
+    .side-button.primary { color: #fff; background: rgba(255,255,255,.035); }
+    .side-button.primary .side-icon { border: 0; width: 28px; height: 25px; }
+    .side-button.bottom { margin-top: auto; border: 0; }
+    .main { margin-left: 92px; height: 100%; padding: 0 0 0 0; }
+    .topbar { height: 64px; width: calc(100% - 92px); position: fixed; z-index: 11; top: 0; right: 0; padding: 18px 42px 0 18px; align-items: flex-start; }
+    .greeting { display: none; }
+    .statusbar { margin-left: auto; gap: 16px; color: #edf4fa; }
+    .status-icon { font-size: 20px; }
+    .status-icon small { font-size: 11px; }
+    .clock { min-width: 82px; font-size: 25px; font-weight: 700; }
+    .top-actions { position: fixed; z-index: 13; left: 108px; right: 38px; top: 122px; height: 58px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+    .top-actions button { pointer-events: auto; border: 0; background: transparent; color: #f1f5f8; cursor: pointer; font-size: 38px; line-height: 1; width: 58px; height: 58px; padding: 0; text-align: center; }
+    .top-actions .top-right { display: flex; align-items: center; gap: 19px; }
+    .top-actions .top-right button { font-size: 34px; }
+    .top-actions .top-close { font-size: 48px; font-weight: 300; }
+    .carousel-wrap { display: none !important; }
+    .mode-switch { position: fixed !important; z-index: 10; left: 112px !important; right: 20px; bottom: 142px; top: auto !important; transform: none !important; height: 230px; display: grid !important; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; overflow: hidden; }
+    .mode-button { position: relative; height: 230px; border: 1px solid rgba(224,239,250,.5) !important; border-radius: 0 !important; padding: 13px 12px !important; text-align: left; align-self: stretch; color: #fff !important; background: #27303a; overflow: hidden; font-size: 15px !important; letter-spacing: .02em; box-shadow: none !important; }
+    .mode-button:before { content: ""; position: absolute; inset: 0; opacity: .95; background: linear-gradient(145deg, transparent 0 38%, rgba(255,255,255,.16) 39%, transparent 40%), linear-gradient(45deg, transparent 0 58%, rgba(255,255,255,.12) 58.5%, transparent 59.5%); }
+    .mode-button:after { content: ""; position: absolute; z-index: -1; inset: -20%; background: var(--card-art); transform: rotate(0deg); }
+    .mode-button[data-mode="personal"] { --card-art: linear-gradient(135deg,#9f6c3d 0 24%,#173b61 25% 43%,#e2af79 44% 55%,#244a77 56% 70%,#9d8e73 71%); }
+    .mode-button[data-mode="sport"] { --card-art: linear-gradient(135deg,#c8b28b 0 20%,#963c35 21% 36%,#c8584a 37% 54%,#3d3c50 55% 74%,#c9bbb3 75%); }
+    .mode-button[data-mode="efficient"] { --card-art: linear-gradient(135deg,#b8c1c7 0 15%,#164b5d 16% 33%,#6ec2cf 34% 48%,#b6d0d0 49% 58%,#1d6a76 59% 78%,#d8dbdc 79%); }
+    .mode-button[data-mode="expressive"] { --card-art: linear-gradient(135deg,#3d3428 0 16%,#d5af75 17% 29%,#6d5a42 30% 45%,#d98b49 46% 58%,#5d6880 59% 77%,#312c34 78%); }
+    .mode-button.active { border-color: rgba(255,255,255,.88) !important; box-shadow: inset 0 0 0 2px rgba(83,185,255,.45), 0 0 18px rgba(83,185,255,.12) !important; background: #31404e; }
+    .mode-button[data-mode="efficient"] { --card-art: linear-gradient(135deg,#92bac5 0 18%,#1d6677 19% 43%,#83b8c3 44% 61%,#d0d7d8 62% 72%,#2a7180 73%); }
+    .mode-button[data-mode="expressive"] { --card-art: linear-gradient(135deg,#c5ab75 0 18%,#8d754e 19% 38%,#e6c45e 39% 55%,#314a5d 56% 72%,#4f4c49 73%); }
+    .reaction-strip { position: fixed; z-index: 10; left: 112px; bottom: 24px; height: 96px; display: flex; align-items: center; gap: 18px; }
+    .profile-dot { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #f4f6f7; color: #1d252b; border: 2px solid rgba(255,255,255,.82); font-size: 28px; }
+    .reaction-user { min-width: 170px; color: #f04c91; font-size: 23px; font-weight: 700; }
+    .reaction-user span { display: block; margin-top: 5px; color: #8a96a5; font-size: 12px; font-weight: 400; }
+    .reaction-buttons { display: flex; gap: 10px; }
+    .reaction-button { height: 58px; min-width: 76px; border: 1px solid transparent; border-radius: 9px; background: linear-gradient(145deg,rgba(70,82,94,.82),rgba(24,31,38,.92)); color: #fff; box-shadow: inset 0 1px rgba(255,255,255,.08); font-size: 24px; }
+    .reaction-button.active { border-color: #4e9cff; box-shadow: 0 0 12px rgba(83,185,255,.25); }
+    .app-deck { position: fixed; z-index: 10; left: 112px; right: 20px; bottom: 142px; height: 230px; display: none; grid-template-columns: repeat(4,minmax(150px,1fr)); gap: 12px; }
+    .app-deck.visible { display: grid; }
+    .app-deck-card { border: 1px solid rgba(224,239,250,.38); background: linear-gradient(145deg,#9a9a98,#3f4449 42%,#aaa 43%,#6d7276); display: grid; place-items: center; position: relative; overflow: hidden; }
+    .app-deck-card:nth-child(2n) { background: linear-gradient(145deg,#aaa,#50555a 43%,#d1d1d1 44%,#777b7d); }
+    .app-deck-card:before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg,transparent 0 48%,rgba(255,255,255,.38) 49%,transparent 50%); }
+    .app-deck-card span { z-index: 1; font-size: 36px; color: #f7f9fa; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+    .app-deck-card.app-card { flex-direction: column; }
+    .app-deck-card.app-card img { z-index: 1; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.38)); }
+    .app-deck-card.app-card strong { z-index: 1; position: absolute; left: 12px; right: 12px; bottom: 12px; color: #f4f7fa; font-size: 11px; font-weight: 500; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
     .app-shell { height: 100%; display: flex; padding: 22px 26px 20px 20px; gap: 22px; }
     .sidebar { width: 88px; flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 5px 0; }
     .brand { width: 58px; height: 46px; position: relative; margin-bottom: 3px; display: grid; place-items: center; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
@@ -210,6 +262,18 @@
       <div class="brand">ID8</div>
       <div class="side-rule"></div>
       <div class="side-shortcuts" id="side-shortcuts"></div>
+      <button class="side-button primary" id="menu-button" aria-label="Menu">
+        <span class="side-icon">▦</span><span class="side-label">MENU</span>
+      </button>
+      <button class="side-button" id="sidebar-media" aria-label="Media">
+        <span class="side-icon">♫</span><span class="side-label">MEDIA</span>
+      </button>
+      <button class="side-button" id="sidebar-com" aria-label="Communications">
+        <span class="side-icon">⌕</span><span class="side-label">COM</span>
+      </button>
+      <button class="side-button" id="sidebar-nav" aria-label="Navigation">
+        <span class="side-icon">▲</span><span class="side-label">NAV</span>
+      </button>
       <button class="side-button primary" id="open-drawer" aria-label="Open apps">
         <span class="side-icon">▦</span><span class="side-label">Apps</span>
       </button>
@@ -218,6 +282,10 @@
       </button>
     </aside>
     <main class="main">
+      <div class="top-actions" aria-label="Screen actions">
+        <button class="top-close" id="screen-close" aria-label="Close">×</button>
+        <div class="top-right"><button id="screen-star" aria-label="Favorite">☆</button><button id="screen-menu" aria-label="More options">⋯</button></div>
+      </div>
       <header class="topbar">
         <div class="greeting">
           <div class="eyebrow">ID8 Connected</div>
@@ -230,7 +298,7 @@
           <button class="mode-button" data-mode="expressive">EXPRESSIVE</button>
         </nav>
         <div class="statusbar">
-          <span class="status-icon" title="LTE">▮▮▮ <small>LTE</small></span>
+          <span class="status-icon" title="LTE">▮▮▮ <small>LTE / 5G</small></span>
           <span class="status-icon" title="Wi-Fi">◔</span>
           <span class="status-icon" title="Bluetooth">ᛒ</span>
           <span class="clock" id="clock" title="Toggle 12/24-hour clock"></span>
@@ -289,6 +357,23 @@
         <div class="carousel-hint">Scroll to explore</div>
       </section>
     </main>
+  </div>
+  <div class="app-deck" id="app-deck" aria-label="Application tiles">
+    <button class="app-deck-card" data-deck-slot="0"><span>+</span></button>
+    <button class="app-deck-card" data-deck-slot="1"><span>+</span></button>
+    <button class="app-deck-card" data-deck-slot="2"><span>+</span></button>
+    <button class="app-deck-card" data-deck-slot="3"><span>+</span></button>
+  </div>
+  <div class="reaction-strip" aria-label="Community reactions">
+    <div class="profile-dot">◉</div>
+    <div class="reaction-user">Jetlepepe [NL]<span id="reaction-time">10/18/24, 5:07 AM</span></div>
+    <div class="reaction-buttons">
+      <button class="reaction-button" data-reaction="eyes">👀 <b>2</b></button>
+      <button class="reaction-button" data-reaction="fire">🦦 <b>5</b></button>
+      <button class="reaction-button" data-reaction="like">👍 <b>8</b></button>
+      <button class="reaction-button active" data-reaction="love">😍 <b>7</b></button>
+      <button class="reaction-button" data-reaction="smile">😊</button>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
@@ -494,7 +579,29 @@
       state.homeApps.forEach((app, index) => track.insertBefore(makeAppTile(app, index), addButton));
       renderBuiltInToggles();
       renderManagedLists();
+      renderAppDeck();
       requestAnimationFrame(() => { if (map) map.invalidateSize(); });
+    }
+    function renderAppDeck() {
+      const cards = document.querySelectorAll("[data-deck-slot]");
+      cards.forEach((card, index) => {
+        const app = state.homeApps[index];
+        card.className = "app-deck-card";
+        if (app) {
+          const source = findApp(app.packageName);
+          card.classList.add("app-card");
+          card.innerHTML = source.icon
+            ? `<img src="${escapeHtml(source.icon)}" alt=""><strong>${escapeHtml(app.label)}</strong>`
+            : `<span>${escapeHtml(app.icon || app.label.slice(0, 1))}</span><strong>${escapeHtml(app.label)}</strong>`;
+          card.onclick = () => launchApp(app.packageName);
+        } else {
+          card.innerHTML = "<span>+</span>";
+          card.onclick = () => {
+            openModal("customize-modal");
+            switchPanel("add");
+          };
+        }
+      });
     }
     function makeSideButton(app) {
       const button = document.createElement("button");
@@ -783,8 +890,27 @@
     window.onKnob = onKnob;
 
     document.querySelectorAll(".mode-button").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    document.getElementById("menu-button").addEventListener("click", () => {
+      document.getElementById("app-deck").classList.remove("visible");
+      document.querySelector(".mode-switch").style.display = "grid";
+    });
+    document.getElementById("open-drawer").addEventListener("click", () => {
+      document.querySelector(".mode-switch").style.display = "none";
+      document.getElementById("app-deck").classList.add("visible");
+    });
+    document.getElementById("sidebar-media").addEventListener("click", () => openModal("drawer-modal"));
+    document.getElementById("sidebar-com").addEventListener("click", () => openModal("drawer-modal"));
+    document.getElementById("sidebar-nav").addEventListener("click", () => launchApp("com.waze"));
+    document.getElementById("screen-close").addEventListener("click", closeModals);
+    document.getElementById("screen-star").addEventListener("click", event => {
+      event.currentTarget.textContent = event.currentTarget.textContent === "☆" ? "★" : "☆";
+    });
+    document.getElementById("screen-menu").addEventListener("click", () => openModal("customize-modal"));
+    document.querySelectorAll("[data-reaction]").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll("[data-reaction]").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+    }));
     document.getElementById("clock").addEventListener("click", () => { state.clock24 = !state.clock24; saveState(); updateClock(); });
-    document.getElementById("open-drawer").addEventListener("click", () => openModal("drawer-modal"));
     document.getElementById("open-customize").addEventListener("click", () => openModal("customize-modal"));
     document.getElementById("add-tile").addEventListener("click", () => { openModal("customize-modal"); switchPanel("add"); });
     document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeModals));
