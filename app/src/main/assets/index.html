@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#080d14">
+  <link rel="icon" href="data:,">
+  <title>ID8 Launcher</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --accent: #53b9ff;
+      --accent-rgb: 83, 185, 255;
+      --bg: #080d14;
+      --glass: rgba(22, 31, 42, .78);
+      --line: rgba(197, 223, 242, .25);
+      --tile-radius: 22px;
+      --tile-border: 1px;
+      --tile-glow: .62;
+      --tile-opacity: .94;
+      --label-opacity: 1;
+      color-scheme: dark;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: #f1f5f9; }
+    body { background: radial-gradient(ellipse at 72% 48%, #172332 0, #0b111a 50%, #070b11 100%); }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app-shell { height: 100%; display: flex; padding: 22px 26px 20px 20px; gap: 22px; }
+    .sidebar { width: 88px; flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 5px 0; }
+    .brand { width: 58px; height: 46px; position: relative; margin-bottom: 3px; display: grid; place-items: center; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+    .brand:before { content: ""; position: absolute; inset: 4px 0; border: 1px solid var(--line); transform: skewX(-16deg); box-shadow: 0 0 15px rgba(var(--accent-rgb), .12); }
+    .side-rule { width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #b6d1e5, transparent); opacity: .6; margin: 0 0 2px; }
+    .side-shortcuts { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; overflow-y: auto; scrollbar-width: none; }
+    .side-shortcuts::-webkit-scrollbar { display: none; }
+    .side-button { width: 62px; min-height: 58px; border: 1px solid transparent; border-radius: 13px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; opacity: .78; transition: .2s ease; position: relative; }
+    .side-button:hover, .side-button:focus-visible { opacity: 1; border-color: var(--line); background: rgba(255,255,255,.045); outline: none; }
+    .side-button .side-icon { width: 29px; height: 29px; object-fit: contain; font-size: 22px; display: grid; place-items: center; }
+    .side-button .side-label { max-width: 58px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-button.primary { color: var(--accent); opacity: 1; }
+    .side-button.primary .side-icon { border: 1px solid rgba(var(--accent-rgb),.48); transform: skewX(-8deg); width: 36px; height: 34px; }
+    .side-button.bottom { flex: 0 0 auto; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { height: 59px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex: 0 0 auto; }
+    .greeting { padding: 2px 0 0; }
+    .eyebrow { color: #92a2b5; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+    .headline { margin-top: 6px; font-size: 19px; font-weight: 350; letter-spacing: .02em; }
+    .headline strong { font-weight: 650; }
+    .mode-switch { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; border: 1px solid rgba(207,226,240,.14); border-radius: 999px; background: rgba(9,14,21,.54); }
+    .mode-button { border: 0; border-radius: 999px; padding: 7px 13px; color: #8e9baa; font-size: 9px; letter-spacing: .1em; background: transparent; cursor: pointer; transition: .2s; }
+    .mode-button.active { color: #f6fbff; background: rgba(var(--accent-rgb),.21); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.42), 0 0 18px rgba(var(--accent-rgb),.12); }
+    .statusbar { display: flex; align-items: center; gap: 13px; color: #b6c2cf; padding-top: 4px; }
+    .status-icon { display: flex; gap: 5px; align-items: center; opacity: .9; font-size: 14px; }
+    .status-icon small { font-size: 8px; letter-spacing: .08em; }
+    .clock { min-width: 62px; text-align: right; font-size: 18px; letter-spacing: .04em; font-variant-numeric: tabular-nums; cursor: pointer; }
+    .carousel-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+    .carousel { display: flex; align-items: center; gap: 15px; overflow-x: auto; overflow-y: hidden; padding: 22px 42px 30px 4px; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+    .carousel::-webkit-scrollbar { display: none; }
+    .tile { flex: 0 0 256px; width: 256px; height: min(444px, calc(100vh - 140px)); min-height: 350px; border: var(--tile-border) solid rgba(205,223,238,.23); border-radius: var(--tile-radius); background: linear-gradient(148deg, rgba(39,53,68,.8), rgba(18,27,37,.9) 48%, rgba(12,18,26,.95)); opacity: var(--tile-opacity); overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 19px 18px 16px; isolation: isolate; box-shadow: 0 15px 35px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.08); transition: border-color .22s, box-shadow .22s, transform .22s, opacity .2s; }
+    .tile:before { content: ""; z-index: -1; pointer-events: none; position: absolute; inset: 0; opacity: .46; background: linear-gradient(137deg, transparent 0 32%, rgba(229,242,255,.07) 32.2%, transparent 32.8% 62%, rgba(229,242,255,.035) 62.4%, transparent 63%), linear-gradient(22deg, transparent 0 74%, rgba(255,255,255,.045) 74.2%, transparent 74.8%); }
+    .tile:after { content: ""; position: absolute; z-index: -1; top: -32px; right: -38px; width: 124px; height: 94px; border-top: 1px solid rgba(var(--accent-rgb),.55); border-right: 1px solid rgba(var(--accent-rgb),.48); transform: skew(-28deg) rotate(10deg); opacity: .5; filter: drop-shadow(0 0 9px rgba(var(--accent-rgb), var(--tile-glow))); transition: .25s; }
+    .tile:hover, .tile:focus-within, .tile.knob-focus, .tile.active-tile { border-color: rgba(var(--accent-rgb),.72); box-shadow: 0 0 25px rgba(var(--accent-rgb),calc(var(--tile-glow) * .26)), 0 17px 36px rgba(0,0,0,.33), inset 0 1px rgba(255,255,255,.13); }
+    .tile:hover:after, .tile.knob-focus:after, .tile.active-tile:after { opacity: 1; width: 160px; height: 122px; }
+    .tile:focus { outline: none; }
+    .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .tile-kicker { color: #aab9c8; font-size: 9px; letter-spacing: .19em; text-transform: uppercase; }
+    .tile-menu { color: #8696a7; font-size: 18px; line-height: 1; }
+    .tile-divider { height: 1px; margin: 12px 0 15px; background: linear-gradient(90deg, rgba(var(--accent-rgb),.62), rgba(196,219,237,.32) 45%, transparent); box-shadow: 0 1px rgba(255,255,255,.035); }
+    .tile-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .tile-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; color: #78899a; font-size: 8px; letter-spacing: .15em; text-transform: uppercase; }
+    .tile-footer .dot { display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .media-cover { height: 158px; border-radius: 13px; margin-bottom: 17px; display: grid; place-items: center; overflow: hidden; position: relative; background: radial-gradient(circle at 50% 38%, rgba(94,187,235,.35), transparent 45%), linear-gradient(145deg,#28394b,#0c1520 72%); border: 1px solid rgba(210,229,243,.17); }
+    .album-art { font-size: 62px; filter: drop-shadow(0 7px 16px rgba(0,0,0,.5)); }
+    .album-glint { position: absolute; inset: 0; background: linear-gradient(125deg, transparent 35%, rgba(255,255,255,.11) 35.5%, transparent 36.5%); }
+    .track-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-artist { color: #91a1b1; font-size: 11px; margin-top: 5px; }
+    .seek-wrap { margin-top: auto; padding-top: 17px; }
+    .seek-bar { width: 100%; height: 3px; accent-color: var(--accent); cursor: pointer; }
+    .seek-times { display: flex; justify-content: space-between; color: #758494; font-size: 9px; margin-top: 5px; }
+    .media-controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 14px 0 3px; }
+    .control { border: 0; padding: 6px; background: transparent; color: #c7d4df; cursor: pointer; font-size: 18px; }
+    .control.play { width: 40px; height: 40px; border: 1px solid rgba(var(--accent-rgb),.5); border-radius: 50%; color: var(--accent); background: rgba(var(--accent-rgb),.1); }
+    .equalizer { height: 12px; display: flex; align-items: end; gap: 2px; }
+    .equalizer i { width: 2px; height: 4px; background: var(--accent); border-radius: 2px; animation: eq .7s ease-in-out infinite alternate; }
+    .equalizer i:nth-child(2) { height: 9px; animation-delay: -.5s; }
+    .equalizer i:nth-child(3) { height: 6px; animation-delay: -.2s; }
+    .equalizer i:nth-child(4) { height: 11px; animation-delay: -.4s; }
+    .equalizer.paused i { animation-play-state: paused; }
+    @keyframes eq { to { height: 2px; } }
+    .weather-location { color: #95a6b7; font-size: 11px; margin-bottom: 6px; }
+    .weather-current { display: flex; align-items: center; gap: 10px; }
+    .weather-icon { font-size: 46px; line-height: 1; }
+    .weather-temp { font-size: 45px; font-weight: 300; letter-spacing: -.05em; }
+    .weather-desc { margin-top: 2px; color: #a8b7c5; font-size: 11px; }
+    .weather-meta { color: #708193; font-size: 9px; margin-top: 8px; }
+    .forecast { display: flex; gap: 5px; justify-content: space-between; margin-top: auto; padding-top: 18px; border-top: 1px solid rgba(202,220,235,.15); }
+    .forecast-item { flex: 1; text-align: center; color: #8c9cac; font-size: 9px; }
+    .forecast-item span { display: block; margin: 8px 0; font-size: 17px; color: #d3e0ea; }
+    .weather-actions { display: flex; justify-content: space-between; margin-top: 12px; }
+    .mini-action { border: 0; background: transparent; color: var(--accent); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; cursor: pointer; padding: 4px 0; }
+    .map-holder { flex: 1; min-height: 130px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(197,223,242,.2); background: #101923; position: relative; }
+    #live-map { height: 100%; width: 100%; min-height: 130px; background: #121c25; }
+    .leaflet-tile-pane { filter: brightness(.6) invert(1) contrast(2.2) hue-rotate(200deg) saturate(.3) brightness(.75); }
+    .leaflet-control-attribution { font-size: 7px !important; background: rgba(8,13,20,.7) !important; color: #bdcbd8 !important; }
+    .leaflet-control-attribution a { color: #8ecaff !important; }
+    .gps-pulse { width: 17px; height: 17px; border: 2px solid white; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgba(var(--accent-rgb),.28), 0 0 15px var(--accent); }
+    .gps-pulse:after { content: ""; position: absolute; inset: -7px; border: 1px solid rgba(var(--accent-rgb),.8); border-radius: 50%; animation: gps-ping 1.8s ease-out infinite; }
+    @keyframes gps-ping { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+    .map-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .map-actions button, .action-button { border: 1px solid rgba(var(--accent-rgb),.38); background: rgba(var(--accent-rgb),.08); border-radius: 7px; color: #cfeaff; padding: 9px 10px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .map-actions button { flex: 1; }
+    .app-tile-icon { width: 94px; height: 94px; margin: 33px auto 20px; display: grid; place-items: center; border: 1px solid rgba(var(--accent-rgb),.42); background: linear-gradient(145deg,rgba(var(--accent-rgb),.16),rgba(255,255,255,.035)); box-shadow: 0 12px 32px rgba(var(--accent-rgb),.12); transform: skewX(-7deg); overflow: hidden; }
+    .app-tile-icon img { width: 70%; height: 70%; object-fit: contain; transform: skewX(7deg); }
+    .app-tile-icon .fallback-icon { font-size: 42px; transform: skewX(7deg); }
+    .app-tile-title { font-size: 20px; font-weight: 550; text-align: center; overflow-wrap: anywhere; }
+    .app-tile-subtitle { color: #8d9bab; font-size: 11px; margin-top: 8px; text-align: center; }
+    .open-hint { margin-top: auto; text-align: center; font-size: 9px; color: #758697; letter-spacing: .16em; text-transform: uppercase; padding: 12px 0 4px; }
+    .add-tile { border-style: dashed; background: rgba(22,31,42,.38); align-items: center; justify-content: center; cursor: pointer; }
+    .add-tile:before { opacity: .18; }
+    .add-symbol { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb),.55); color: var(--accent); font-size: 30px; box-shadow: 0 0 28px rgba(var(--accent-rgb),.12); }
+    .add-title { margin-top: 20px; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+    .add-subtitle { color: #8a9aa9; font-size: 10px; margin-top: 8px; }
+    .carousel-hint { display: flex; align-items: center; gap: 8px; position: absolute; right: 5px; bottom: 8px; color: #667789; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; }
+    .carousel-hint:before { content: ""; display: inline-block; width: 29px; height: 1px; background: linear-gradient(90deg,transparent,var(--accent)); }
+    .knob-focus { outline: 2px solid var(--accent) !important; outline-offset: 3px; transform: scale(1.025); box-shadow: 0 0 24px rgba(var(--accent-rgb),.32) !important; z-index: 4; }
+    .angled .icon-frame { border-radius: 0 !important; transform: skewX(-8deg); }
+    .rounded .icon-frame { border-radius: 17px !important; }
+    .circle .icon-frame { border-radius: 50% !important; }
+    .minimal .icon-frame { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+    .icon-frame img { object-fit: contain; }
+    .label-hidden .tile-kicker, .label-hidden .app-tile-title { opacity: var(--label-opacity); }
+    .mode-wipe { position: fixed; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(circle at 50% 50%,rgba(var(--accent-rgb),.25),transparent 72%); animation: wipe .6s ease-out forwards; }
+    @keyframes wipe { from { opacity: .9; transform: scale(.1); } to { opacity: 0; transform: scale(2.4); } }
+    .modal-backdrop { position: fixed; z-index: 30; inset: 0; display: none; align-items: center; justify-content: center; padding: 22px; background: rgba(3,7,11,.72); backdrop-filter: blur(12px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(900px, 96vw); height: min(680px, 90vh); border: 1px solid rgba(196,221,239,.25); border-radius: 20px; background: linear-gradient(145deg,rgba(25,36,49,.98),rgba(10,16,24,.98)); box-shadow: 0 28px 90px rgba(0,0,0,.55); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 23px 15px; border-bottom: 1px solid rgba(195,216,233,.14); }
+    .modal-title { font-size: 17px; font-weight: 550; letter-spacing: .04em; }
+    .close-button { background: transparent; border: 1px solid rgba(205,224,239,.17); width: 32px; height: 32px; border-radius: 50%; color: #aabbc9; cursor: pointer; font-size: 18px; }
+    .modal-tools { display: flex; gap: 9px; padding: 13px 22px; align-items: center; flex-wrap: wrap; }
+    .modal-tools input, .modal-tools select, .form-grid input, .form-grid select { color: #e5eef6; background: rgba(3,8,13,.5); border: 1px solid rgba(191,214,231,.2); border-radius: 7px; padding: 9px 11px; outline: none; }
+    .modal-tools input:focus, .form-grid input:focus, .form-grid select:focus { border-color: var(--accent); }
+    #app-search { flex: 1; min-width: 180px; }
+    .category-tabs { display: flex; gap: 5px; }
+    .category-tabs button, .subtab { border: 1px solid transparent; background: transparent; color: #8797a6; border-radius: 6px; padding: 8px 10px; font-size: 10px; cursor: pointer; }
+    .category-tabs button.active, .subtab.active { color: #dff2ff; border-color: rgba(var(--accent-rgb),.3); background: rgba(var(--accent-rgb),.1); }
+    .drawer-list { padding: 4px 20px 20px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill,minmax(235px,1fr)); gap: 10px; }
+    .app-row { min-width: 0; display: flex; gap: 11px; align-items: center; border: 1px solid rgba(194,215,232,.13); background: rgba(255,255,255,.025); border-radius: 11px; padding: 10px; }
+    .app-row-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border: 1px solid rgba(var(--accent-rgb),.27); background: rgba(var(--accent-rgb),.08); overflow: hidden; }
+    .app-row-icon.icon-frame { position: relative; }
+    .app-row-icon.icon-frame:after { content: ""; position: absolute; inset: 2px; pointer-events: none; border: 1px solid rgba(var(--accent-rgb),.75); clip-path: polygon(0 14%, 86% 0, 100% 86%, 14% 100%); }
+    .app-row-icon img { width: 28px; height: 28px; object-fit: contain; }
+    .app-row-info { min-width: 0; flex: 1; }
+    .app-row-label { font-size: 11px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-row-package { font-size: 8px; color: #748495; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-row-actions { display: flex; gap: 4px; }
+    .app-row-actions button { border: 1px solid rgba(var(--accent-rgb),.28); color: #b6ddf6; background: transparent; border-radius: 5px; padding: 5px 6px; font-size: 8px; cursor: pointer; }
+    .customize-body { padding: 18px 23px 22px; overflow: auto; }
+    .subtabs { display: flex; border-bottom: 1px solid rgba(195,216,233,.13); margin-bottom: 15px; }
+    .subtab { border-radius: 7px 7px 0 0; padding: 10px 13px; }
+    .section-title { color: #a9bac9; font-size: 10px; text-transform: uppercase; letter-spacing: .15em; margin: 17px 0 10px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(3,minmax(140px,1fr)); gap: 13px; }
+    .setting { padding: 11px; border: 1px solid rgba(198,219,235,.14); border-radius: 9px; background: rgba(255,255,255,.025); }
+    .setting label { display: flex; justify-content: space-between; gap: 8px; color: #a7b7c6; font-size: 10px; margin-bottom: 8px; }
+    .setting input[type=range] { width: 100%; accent-color: var(--accent); }
+    .setting select { width: 100%; }
+    .toggle-list, .manage-list { display: flex; flex-direction: column; gap: 7px; }
+    .toggle-row, .manage-row { display: flex; gap: 10px; align-items: center; padding: 9px 11px; background: rgba(255,255,255,.025); border: 1px solid rgba(190,215,233,.12); border-radius: 8px; font-size: 11px; }
+    .toggle-row label { flex: 1; }
+    .manage-row img { width: 28px; height: 28px; object-fit: contain; }
+    .manage-row .manage-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .manage-row button { border: 0; color: #b4dfff; background: transparent; cursor: pointer; font-size: 10px; padding: 5px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2,minmax(120px,1fr)); gap: 9px; }
+    .form-grid input, .form-grid select { width: 100%; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .form-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .empty-state { color: #8999a9; text-align: center; padding: 30px; font-size: 12px; }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translate(-50%,15px); opacity: 0; padding: 10px 16px; border: 1px solid rgba(var(--accent-rgb),.4); border-radius: 99px; color: #eaf6ff; background: rgba(10,17,25,.94); box-shadow: 0 5px 25px rgba(0,0,0,.35); font-size: 11px; transition: .25s; pointer-events: none; }
+    .toast.visible { opacity: 1; transform: translate(-50%,0); }
+    @media (max-width: 760px) {
+      .app-shell { padding: 13px 14px 12px 10px; gap: 10px; }
+      .sidebar { width: 67px; flex-basis: 67px; }
+      .side-button { width: 54px; }
+      .mode-switch { top: 69px; }
+      .mode-button { padding: 6px 8px; font-size: 8px; }
+      .tile { flex-basis: 230px; width: 230px; }
+      .headline { font-size: 15px; }
+      .statusbar { gap: 7px; }
+      .settings-grid { grid-template-columns: repeat(2,minmax(120px,1fr)); }
+    }
+    @media (max-height: 480px) {
+      .app-shell { padding-top: 10px; padding-bottom: 8px; }
+      .topbar { height: 45px; }
+      .tile { height: calc(100vh - 85px); min-height: 300px; }
+      .carousel { padding-top: 10px; padding-bottom: 15px; }
+      .media-cover { height: 115px; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" aria-label="Launcher sidebar">
+      <div class="brand">ID8</div>
+      <div class="side-rule"></div>
+      <div class="side-shortcuts" id="side-shortcuts"></div>
+      <button class="side-button primary" id="open-drawer" aria-label="Open apps">
+        <span class="side-icon">▦</span><span class="side-label">Apps</span>
+      </button>
+      <button class="side-button bottom" id="open-customize" aria-label="Customize launcher">
+        <span class="side-icon">⚙</span><span class="side-label">Edit</span>
+      </button>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="greeting">
+          <div class="eyebrow">ID8 Connected</div>
+          <div class="headline">Good <strong id="daypart">day</strong></div>
+        </div>
+        <nav class="mode-switch" aria-label="Display mode">
+          <button class="mode-button active" data-mode="personal">PERSONAL</button>
+          <button class="mode-button" data-mode="sport">SPORT</button>
+          <button class="mode-button" data-mode="efficient">EFFICIENT</button>
+          <button class="mode-button" data-mode="expressive">EXPRESSIVE</button>
+        </nav>
+        <div class="statusbar">
+          <span class="status-icon" title="LTE">▮▮▮ <small>LTE</small></span>
+          <span class="status-icon" title="Wi-Fi">◔</span>
+          <span class="status-icon" title="Bluetooth">ᛒ</span>
+          <span class="clock" id="clock" title="Toggle 12/24-hour clock"></span>
+        </div>
+      </header>
+      <section class="carousel-wrap" aria-label="Home tiles">
+        <div class="carousel" id="tile-track">
+          <article class="tile" data-built-in="media" tabindex="0">
+            <div class="tile-head"><span class="tile-kicker">Media</span><span class="equalizer" id="equalizer"><i></i><i></i><i></i><i></i></span></div>
+            <div class="tile-divider"></div>
+            <div class="tile-content">
+              <div class="media-cover"><span class="album-art" id="album-art">🌌</span><span class="album-glint"></span></div>
+              <div class="track-title" id="track-title">Night Drive</div>
+              <div class="track-artist" id="track-artist">Neon Coast</div>
+              <div class="seek-wrap">
+                <input class="seek-bar" id="seek" type="range" min="0" max="100" value="24" aria-label="Track position">
+                <div class="seek-times"><span id="elapsed">0:42</span><span id="duration">3:18</span></div>
+              </div>
+              <div class="media-controls">
+                <button class="control" id="prev-track" aria-label="Previous track">◀|</button>
+                <button class="control play" id="toggle-play" aria-label="Play or pause">Ⅱ</button>
+                <button class="control" id="next-track" aria-label="Next track">|▶</button>
+              </div>
+            </div>
+            <div class="tile-footer"><span>Now playing</span><span>Sample</span></div>
+          </article>
+          <article class="tile" data-built-in="weather" tabindex="0">
+            <div class="tile-head"><span class="tile-kicker">Global Weather</span><span class="tile-menu">⌁</span></div>
+            <div class="tile-divider"></div>
+            <div class="tile-content">
+              <div class="weather-location" id="weather-location">Finding your location…</div>
+              <div class="weather-current"><div class="weather-icon" id="weather-icon">☁</div><div><div class="weather-temp" id="weather-temp">--°</div><div class="weather-desc" id="weather-desc">Current conditions</div></div></div>
+              <div class="weather-meta" id="weather-meta">Open-Meteo forecast</div>
+              <div class="forecast" id="forecast">
+                <div class="forecast-item">NOW<span>☁</span>--°</div><div class="forecast-item">+1H<span>☀</span>--°</div>
+                <div class="forecast-item">+2H<span>☁</span>--°</div><div class="forecast-item">+3H<span>☁</span>--°</div>
+                <div class="forecast-item">+4H<span>☂</span>--°</div>
+              </div>
+              <div class="weather-actions"><button class="mini-action" id="refresh-weather">↻ Refresh</button><button class="mini-action" id="next-city">⌖ Change city</button></div>
+            </div>
+            <div class="tile-footer"><span><i class="dot"></i>Live forecast</span><span id="weather-updated">--:--</span></div>
+          </article>
+          <article class="tile" data-built-in="map" tabindex="0">
+            <div class="tile-head"><span class="tile-kicker">Live Map</span><span class="tile-menu">⌖</span></div>
+            <div class="tile-divider"></div>
+            <div class="tile-content">
+              <div class="map-holder"><div id="live-map"></div></div>
+              <div class="map-actions"><button id="center-gps">⌖ Center GPS</button><button id="open-waze">Open Waze ↗</button></div>
+            </div>
+            <div class="tile-footer"><span><i class="dot"></i>OpenStreetMap</span><span id="gps-status">GPS ready</span></div>
+          </article>
+          <button class="tile add-tile" id="add-tile">
+            <span class="add-symbol">+</span><span class="add-title">Add Tile</span><span class="add-subtitle">Choose an app</span>
+          </button>
+        </div>
+        <div class="carousel-hint">Scroll to explore</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <section class="modal">
+      <div class="modal-head"><div class="modal-title" id="drawer-title">Applications</div><button class="close-button" data-close aria-label="Close">×</button></div>
+      <div class="modal-tools">
+        <input type="search" id="app-search" placeholder="Search installed apps…" autocomplete="off">
+        <div class="category-tabs" id="category-tabs">
+          <button class="active" data-category="all">All</button><button data-category="android">Android</button><button data-category="system">System</button>
+        </div>
+        <button class="action-button" id="toggle-frames">Angled frames: On</button>
+      </div>
+      <div class="drawer-list" id="drawer-list"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+    <section class="modal">
+      <div class="modal-head"><div class="modal-title" id="customize-title">Personalize your launcher</div><button class="close-button" data-close aria-label="Close">×</button></div>
+      <div class="customize-body">
+        <div class="subtabs">
+          <button class="subtab active" data-panel="style">Appearance</button>
+          <button class="subtab" data-panel="tiles">Home tiles</button>
+          <button class="subtab" data-panel="shortcuts">Sidebar</button>
+          <button class="subtab" data-panel="add">Add app</button>
+        </div>
+        <div id="panel-style">
+          <div class="section-title">Card appearance</div>
+          <div class="settings-grid">
+            <div class="setting"><label for="icon-style">Icon style</label><select id="icon-style"><option value="angled">Angled ID8</option><option value="rounded">Rounded Square</option><option value="circle">Circle</option><option value="minimal">Minimal Flat</option></select></div>
+            <div class="setting"><label for="corner-radius">Tile corner radius <span id="radius-value">22px</span></label><input id="corner-radius" type="range" min="8" max="34" value="22"></div>
+            <div class="setting"><label for="border-size">Border thickness <span id="border-value">1px</span></label><input id="border-size" type="range" min="0" max="4" value="1"></div>
+            <div class="setting"><label for="glow-size">Glow intensity <span id="glow-value">62%</span></label><input id="glow-size" type="range" min="0" max="100" value="62"></div>
+            <div class="setting"><label for="opacity-size">Tile opacity <span id="opacity-value">94%</span></label><input id="opacity-size" type="range" min="45" max="100" value="94"></div>
+            <div class="setting"><label for="label-visibility">Label visibility</label><select id="label-visibility"><option value="shown">Show labels</option><option value="subtle">Subtle labels</option></select></div>
+          </div>
+          <div class="section-title">Built-in tiles</div>
+          <div class="toggle-list" id="builtin-toggles"></div>
+          <p class="weather-meta">Personal settings, pinned apps and tile order are saved on this device.</p>
+        </div>
+        <div id="panel-tiles" hidden><div class="section-title">Home screen order</div><div class="manage-list" id="manage-tiles"></div></div>
+        <div id="panel-shortcuts" hidden><div class="section-title">Sidebar shortcuts</div><div class="manage-list" id="manage-shortcuts"></div></div>
+        <div id="panel-add" hidden>
+          <div class="section-title">Add or edit an Android app</div>
+          <div class="form-grid">
+            <input id="form-label" placeholder="App label (e.g. Spotify)">
+            <input id="form-package" placeholder="Package name (e.g. com.spotify.music)">
+            <input id="form-icon" placeholder="Icon emoji (optional, e.g. ♪)">
+            <input id="form-subtitle" placeholder="Tile subtitle (optional)">
+            <select id="form-target"><option value="home">Add to Home tiles</option><option value="side">Add to Sidebar</option><option value="both">Add to both</option></select>
+            <button class="action-button" id="choose-installed">Choose installed app</button>
+          </div>
+          <div class="form-actions"><button class="action-button" id="save-app">Add app</button></div>
+          <p class="weather-meta">Use “Choose installed app” to browse apps detected by Android, or enter a package name manually.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const STORAGE_KEY = "id8-launcher-v1";
+    const modes = {
+      personal: ["#53b9ff", "83, 185, 255"],
+      sport: ["#ff584f", "255, 88, 79"],
+      efficient: ["#7be0b0", "123, 224, 176"],
+      expressive: ["#bb8cff", "187, 140, 255"]
+    };
+    const cities = [
+      { name: "Bauska", lat: 56.4079, lon: 24.1944 },
+      { name: "Rīga", lat: 56.9496, lon: 24.1052 },
+      { name: "Ādaži", lat: 57.0758, lon: 24.3214 },
+      { name: "Jūrmala", lat: 56.968, lon: 23.7704 }
+    ];
+    const tracks = [
+      { title: "Night Drive", artist: "Neon Coast", art: "🌌", duration: 198 },
+      { title: "Blue Horizon", artist: "The Satellites", art: "🌊", duration: 224 },
+      { title: "Afterglow", artist: "Mira Sol", art: "🌅", duration: 187 },
+      { title: "City Lights", artist: "Parallel Lines", art: "🌃", duration: 205 }
+    ];
+    const defaults = {
+      mode: "personal", cityIndex: 0, clock24: true, iconStyle: "angled",
+      cornerRadius: 22, borderSize: 1, glow: 62, opacity: 94, labels: "shown",
+      frames: true, builtins: { media: true, weather: true, map: true },
+      homeApps: [], sideApps: []
+    };
+    let state = loadState();
+    let installedApps = getInstalledApps();
+    let category = "all";
+    let map = null;
+    let mapMarker = null;
+    let currentPosition = null;
+    let weatherTimer = null;
+    let trackIndex = 0;
+    let playing = true;
+    let trackSeconds = 42;
+    let editIndex = null;
+    let choosingForForm = false;
+
+    function loadState() {
+      try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); }
+      catch (error) { return Object.assign({}, defaults); }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function getInstalledApps() {
+      if (window.Android && typeof window.Android.getInstalledApps === "function") {
+        try { return JSON.parse(window.Android.getInstalledApps()); }
+        catch (error) { console.warn("Could not read installed Android apps", error); }
+      }
+      return [
+        { label: "Waze", packageName: "com.waze", system: false, icon: "" },
+        { label: "Spotify", packageName: "com.spotify.music", system: false, icon: "" },
+        { label: "YouTube Music", packageName: "com.google.android.apps.youtube.music", system: false, icon: "" },
+        { label: "Phone", packageName: "com.android.dialer", system: true, icon: "" },
+        { label: "Settings", packageName: "com.android.settings", system: true, icon: "" },
+        { label: "ZLink", packageName: "com.zjinnova.zlink", system: false, icon: "" }
+      ];
+    }
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+    function toast(message) {
+      if (window.Android && typeof window.Android.showToast === "function") {
+        window.Android.showToast(message);
+        return;
+      }
+      const node = document.getElementById("toast");
+      node.textContent = message;
+      node.classList.add("visible");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => node.classList.remove("visible"), 2200);
+    }
+    function launchApp(packageName) {
+      if (window.Android && typeof window.Android.launchApp === "function") {
+        window.Android.launchApp(packageName);
+      } else {
+        toast("Open on Android: " + packageName);
+      }
+    }
+    function findApp(packageName) {
+      return installedApps.find(app => app.packageName === packageName) || {};
+    }
+    function iconMarkup(app, fallback) {
+      return app.icon ? `<img src="${escapeHtml(app.icon)}" alt="">` : `<span class="fallback-icon">${escapeHtml(fallback || app.label?.slice(0, 1) || "◈")}</span>`;
+    }
+    function applyStyle() {
+      document.documentElement.style.setProperty("--tile-radius", state.cornerRadius + "px");
+      document.documentElement.style.setProperty("--tile-border", state.borderSize + "px");
+      document.documentElement.style.setProperty("--tile-glow", String(state.glow / 100));
+      document.documentElement.style.setProperty("--tile-opacity", String(state.opacity / 100));
+      document.documentElement.style.setProperty("--label-opacity", state.labels === "subtle" ? ".5" : "1");
+      document.getElementById("app-shell").className = "app-shell " + state.iconStyle + (state.labels === "subtle" ? " label-hidden" : "");
+      document.getElementById("toggle-frames").textContent = "Angled frames: " + (state.frames ? "On" : "Off");
+      document.querySelectorAll(".icon-frame").forEach(node => node.className = "app-tile-icon icon-frame");
+      ["icon-style", "corner-radius", "border-size", "glow-size", "opacity-size", "label-visibility"].forEach((id, index) => {
+        const input = document.getElementById(id);
+        if (input) input.value = [state.iconStyle, state.cornerRadius, state.borderSize, state.glow, state.opacity, state.labels][index];
+      });
+      document.getElementById("radius-value").textContent = state.cornerRadius + "px";
+      document.getElementById("border-value").textContent = state.borderSize + "px";
+      document.getElementById("glow-value").textContent = state.glow + "%";
+      document.getElementById("opacity-value").textContent = state.opacity + "%";
+    }
+    function setMode(mode) {
+      if (!modes[mode]) return;
+      state.mode = mode;
+      document.documentElement.style.setProperty("--accent", modes[mode][0]);
+      document.documentElement.style.setProperty("--accent-rgb", modes[mode][1]);
+      document.querySelectorAll(".mode-button").forEach(button => button.classList.toggle("active", button.dataset.mode === mode));
+      saveState();
+      const wipe = document.createElement("div");
+      wipe.className = "mode-wipe";
+      document.body.appendChild(wipe);
+      setTimeout(() => wipe.remove(), 650);
+    }
+    function setDaypart() {
+      const hour = new Date().getHours();
+      document.getElementById("daypart").textContent = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+    }
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !state.clock24 });
+    }
+    function makeAppTile(app, index) {
+      const tile = document.createElement("article");
+      tile.className = "tile user-tile";
+      tile.tabIndex = 0;
+      tile.dataset.appIndex = index;
+      tile.dataset.package = app.packageName;
+      const icon = app.icon
+        ? `<span class="fallback-icon">${escapeHtml(app.icon)}</span>`
+        : iconMarkup(findApp(app.packageName), app.label.slice(0, 1));
+      tile.innerHTML = `<div class="tile-head"><span class="tile-kicker">Application</span><span class="tile-menu">↗</span></div>
+        <div class="tile-divider"></div><div class="tile-content">
+        <div class="app-tile-icon icon-frame">${icon}</div>
+        <div class="app-tile-title">${escapeHtml(app.label)}</div>
+        <div class="app-tile-subtitle">${escapeHtml(app.subtitle || app.packageName)}</div>
+        <div class="open-hint">Tap to open</div></div><div class="tile-footer"><span><i class="dot"></i>Pinned app</span><span>Android</span></div>`;
+      tile.addEventListener("click", () => launchApp(app.packageName));
+      tile.addEventListener("keydown", event => { if (event.key === "Enter") launchApp(app.packageName); });
+      return tile;
+    }
+    function renderHome() {
+      const track = document.getElementById("tile-track");
+      track.querySelectorAll(".user-tile").forEach(tile => tile.remove());
+      track.querySelectorAll("[data-built-in]").forEach(tile => {
+        tile.hidden = state.builtins[tile.dataset.builtIn] === false;
+      });
+      const addButton = document.getElementById("add-tile");
+      state.homeApps.forEach((app, index) => track.insertBefore(makeAppTile(app, index), addButton));
+      renderBuiltInToggles();
+      renderManagedLists();
+      requestAnimationFrame(() => { if (map) map.invalidateSize(); });
+    }
+    function makeSideButton(app) {
+      const button = document.createElement("button");
+      button.className = "side-button";
+      button.title = app.label;
+      const icon = app.icon ? escapeHtml(app.icon) : (findApp(app.packageName).icon ? iconMarkup(findApp(app.packageName)) : escapeHtml(app.label.slice(0, 1)));
+      button.innerHTML = `<span class="side-icon">${icon}</span><span class="side-label">${escapeHtml(app.label)}</span>`;
+      button.addEventListener("click", () => launchApp(app.packageName));
+      return button;
+    }
+    function renderSidebar() {
+      const holder = document.getElementById("side-shortcuts");
+      holder.replaceChildren();
+      state.sideApps.forEach(app => holder.appendChild(makeSideButton(app)));
+    }
+    function renderBuiltInToggles() {
+      const holder = document.getElementById("builtin-toggles");
+      if (!holder) return;
+      holder.innerHTML = ["media", "weather", "map"].map(key => {
+        const name = { media: "Media player", weather: "Global weather", map: "Live map" }[key];
+        return `<div class="toggle-row"><label for="builtin-${key}">${name}</label><input type="checkbox" id="builtin-${key}" data-builtin="${key}" ${state.builtins[key] !== false ? "checked" : ""}></div>`;
+      }).join("");
+      holder.querySelectorAll("[data-builtin]").forEach(input => input.addEventListener("change", () => {
+        state.builtins[input.dataset.builtin] = input.checked;
+        saveState();
+        renderHome();
+      }));
+    }
+    function renderManagedLists() {
+      const homes = document.getElementById("manage-tiles");
+      const sides = document.getElementById("manage-shortcuts");
+      if (homes) homes.innerHTML = state.homeApps.length ? state.homeApps.map((app, index) => managedRow(app, "home", index)).join("") : '<div class="empty-state">No custom home tiles yet.</div>';
+      if (sides) sides.innerHTML = state.sideApps.length ? state.sideApps.map((app, index) => managedRow(app, "side", index)).join("") : '<div class="empty-state">No sidebar shortcuts yet.</div>';
+      document.querySelectorAll("[data-manage]").forEach(button => button.addEventListener("click", () => manageApp(button.dataset.list, Number(button.dataset.index), button.dataset.manage)));
+    }
+    function managedRow(app, list, index) {
+      const icon = findApp(app.packageName);
+      return `<div class="manage-row">${icon.icon ? `<img src="${escapeHtml(icon.icon)}" alt="">` : "<span>◈</span>"}<span class="manage-name">${escapeHtml(app.label)}</span><button data-manage="up" data-list="${list}" data-index="${index}" title="Move up">↑</button><button data-manage="down" data-list="${list}" data-index="${index}" title="Move down">↓</button><button data-manage="edit" data-list="${list}" data-index="${index}">Edit</button><button data-manage="delete" data-list="${list}" data-index="${index}">Remove</button></div>`;
+    }
+    function manageApp(listName, index, action) {
+      const list = listName === "home" ? state.homeApps : state.sideApps;
+      if (action === "delete") list.splice(index, 1);
+      else if (action === "up" && index > 0) [list[index - 1], list[index]] = [list[index], list[index - 1]];
+      else if (action === "down" && index < list.length - 1) [list[index + 1], list[index]] = [list[index], list[index + 1]];
+      else if (action === "edit") {
+        const app = list[index];
+        document.getElementById("form-label").value = app.label;
+        document.getElementById("form-package").value = app.packageName;
+        document.getElementById("form-icon").value = app.icon || "";
+        document.getElementById("form-subtitle").value = app.subtitle || "";
+        document.getElementById("form-target").value = listName;
+        editIndex = { listName, index };
+        switchPanel("add");
+        return;
+      }
+      saveState();
+      renderHome();
+      renderSidebar();
+    }
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      if (id === "drawer-modal") {
+        document.getElementById("app-search").focus();
+        renderDrawer();
+      }
+    }
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop.open").forEach(modal => modal.classList.remove("open"));
+    }
+    function renderDrawer() {
+      const search = document.getElementById("app-search").value.trim().toLowerCase();
+      const apps = installedApps.filter(app => {
+        const matchesSearch = (app.label + " " + app.packageName).toLowerCase().includes(search);
+        const matchesCategory = category === "all" || (category === "system" ? app.system : !app.system);
+        return matchesSearch && matchesCategory;
+      });
+      const list = document.getElementById("drawer-list");
+      list.innerHTML = apps.map(app => `<div class="app-row"><div class="app-row-icon icon-frame">${iconMarkup(app)}</div>
+        <div class="app-row-info"><div class="app-row-label">${escapeHtml(app.label)}</div><div class="app-row-package">${escapeHtml(app.packageName)}</div></div>
+        <div class="app-row-actions"><button data-pin="side" data-package="${escapeHtml(app.packageName)}">+Side</button><button data-pin="home" data-package="${escapeHtml(app.packageName)}">+Home</button></div></div>`).join("");
+      if (!apps.length) list.innerHTML = '<div class="empty-state">No matching apps found.</div>';
+      list.querySelectorAll("[data-pin]").forEach(button => button.addEventListener("click", () => pinApp(button.dataset.package, button.dataset.pin)));
+      list.querySelectorAll(".app-row-info").forEach(info => info.addEventListener("click", () => {
+        if (!choosingForForm) return;
+        const app = findApp(info.closest(".app-row").querySelector("[data-package]")?.dataset.package);
+        if (!app.label) return;
+        choosingForForm = false;
+        document.getElementById("form-label").value = app.label;
+        document.getElementById("form-package").value = app.packageName;
+        closeModals();
+        openModal("customize-modal");
+        switchPanel("add");
+      }));
+      list.querySelectorAll(".app-row-icon").forEach(icon => icon.classList.toggle("icon-frame", state.frames));
+    }
+    function pinApp(packageName, target) {
+      const source = findApp(packageName);
+      if (!source.label) return;
+      const app = { label: source.label, packageName: source.packageName, icon: "", subtitle: "" };
+      const list = target === "side" ? state.sideApps : state.homeApps;
+      if (!list.some(item => item.packageName === packageName)) list.push(app);
+      saveState();
+      renderHome();
+      renderSidebar();
+      toast(source.label + (target === "side" ? " pinned to sidebar" : " pinned to home"));
+    }
+    function switchPanel(name) {
+      document.querySelectorAll("[data-panel]").forEach(button => button.classList.toggle("active", button.dataset.panel === name));
+      ["style", "tiles", "shortcuts", "add"].forEach(panel => document.getElementById("panel-" + panel).hidden = panel !== name);
+    }
+    function saveFormApp() {
+      const label = document.getElementById("form-label").value.trim();
+      const packageName = document.getElementById("form-package").value.trim();
+      const icon = document.getElementById("form-icon").value.trim();
+      const subtitle = document.getElementById("form-subtitle").value.trim();
+      const target = document.getElementById("form-target").value;
+      if (!label || !packageName) { toast("Enter an app label and package name"); return; }
+      const app = { label, packageName, icon, subtitle };
+      if (editIndex) {
+        const current = editIndex.listName === "home" ? state.homeApps : state.sideApps;
+        current[editIndex.index] = app;
+        editIndex = null;
+      } else {
+        if ((target === "home" || target === "both") && !state.homeApps.some(item => item.packageName === packageName)) state.homeApps.push(app);
+        if ((target === "side" || target === "both") && !state.sideApps.some(item => item.packageName === packageName)) state.sideApps.push(app);
+      }
+      saveState();
+      renderHome();
+      renderSidebar();
+      ["form-label", "form-package", "form-icon", "form-subtitle"].forEach(id => document.getElementById(id).value = "");
+      switchPanel("tiles");
+      toast(label + " saved");
+    }
+    function currentTrack() { return tracks[trackIndex]; }
+    function updateTrack() {
+      const track = currentTrack();
+      document.getElementById("track-title").textContent = track.title;
+      document.getElementById("track-artist").textContent = track.artist;
+      document.getElementById("album-art").textContent = track.art;
+      document.getElementById("duration").textContent = formatTime(track.duration);
+      document.getElementById("seek").value = Math.round(trackSeconds / track.duration * 100);
+      document.getElementById("elapsed").textContent = formatTime(trackSeconds);
+    }
+    function formatTime(seconds) { return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0"); }
+    function iconForCode(code) {
+      if (code === 0) return "☀";
+      if ([1, 2].includes(code)) return "🌤";
+      if (code === 3) return "☁";
+      if ([45, 48].includes(code)) return "🌫";
+      if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "🌧";
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return "❄";
+      if ([95, 96, 99].includes(code)) return "⛈";
+      return "☁";
+    }
+    function weatherDescription(code) {
+      if (code === 0) return "Clear sky";
+      if ([1, 2].includes(code)) return "Partly cloudy";
+      if (code === 3) return "Overcast";
+      if ([45, 48].includes(code)) return "Fog";
+      if (code >= 51 && code <= 67) return "Rain";
+      if (code >= 71 && code <= 77) return "Snow";
+      if (code >= 80 && code <= 82) return "Showers";
+      if (code >= 95) return "Thunderstorm";
+      return "Current conditions";
+    }
+    async function fetchWeather(position, cityName) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&forecast_days=2&timezone=auto`;
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error("Weather request failed (" + response.status + ")");
+        const data = await response.json();
+        const current = data.current;
+        document.getElementById("weather-location").textContent = cityName || "Your location";
+        document.getElementById("weather-icon").textContent = iconForCode(current.weather_code);
+        document.getElementById("weather-temp").textContent = Math.round(current.temperature_2m) + "°";
+        document.getElementById("weather-desc").textContent = weatherDescription(current.weather_code);
+        document.getElementById("weather-meta").textContent = "Feels local · Open-Meteo";
+        const currentTime = new Date(current.time).getTime();
+        let start = data.hourly.time.findIndex(time => new Date(time).getTime() >= currentTime);
+        if (start < 0) start = 0;
+        document.getElementById("forecast").innerHTML = Array.from({ length: 5 }, (_, offset) => {
+          const i = Math.min(start + offset, data.hourly.time.length - 1);
+          const hour = new Date(data.hourly.time[i]).toLocaleTimeString([], { hour: "2-digit", hour12: false });
+          return `<div class="forecast-item">${offset === 0 ? "NOW" : hour}<span>${iconForCode(data.hourly.weather_code[i])}</span>${Math.round(data.hourly.temperature_2m[i])}°</div>`;
+        }).join("");
+        document.getElementById("weather-updated").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch (error) {
+        document.getElementById("weather-meta").textContent = "Weather unavailable · tap refresh";
+        console.warn(error);
+      }
+    }
+    function loadWeather(useFallback) {
+      const city = cities[state.cityIndex % cities.length];
+      if (useFallback || !navigator.geolocation) {
+        fetchWeather({ coords: { latitude: city.lat, longitude: city.lon } }, city.name);
+      } else {
+        document.getElementById("weather-location").textContent = "Finding your location…";
+        navigator.geolocation.getCurrentPosition(
+          position => fetchWeather(position, "Your location"),
+          () => fetchWeather({ coords: { latitude: city.lat, longitude: city.lon } }, city.name),
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+        );
+      }
+    }
+    function updateMap(position) {
+      currentPosition = position;
+      const { latitude, longitude } = position.coords;
+      const point = [latitude, longitude];
+      if (!map && window.L) {
+        map = L.map("live-map", { zoomControl: false, attributionControl: true, dragging: true, scrollWheelZoom: false }).setView(point, 13);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        const markerIcon = L.divIcon({ className: "", html: '<div class="gps-pulse"></div>', iconSize: [17, 17], iconAnchor: [8, 8] });
+        mapMarker = L.marker(point, { icon: markerIcon }).addTo(map);
+      } else if (map) {
+        map.setView(point, 13);
+        if (mapMarker) mapMarker.setLatLng(point);
+      }
+      document.getElementById("gps-status").textContent = "GPS active";
+      setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+    }
+    function locateMap() {
+      if (!navigator.geolocation) {
+        updateMap({ coords: { latitude: cities[state.cityIndex].lat, longitude: cities[state.cityIndex].lon } });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(updateMap, () => {
+        const city = cities[state.cityIndex];
+        updateMap({ coords: { latitude: city.lat, longitude: city.lon } });
+        document.getElementById("gps-status").textContent = city.name + " · demo";
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+    }
+    let knobIndex = -1;
+    function focusableElements() {
+      return Array.from(document.querySelectorAll("button:not(:disabled), [tabindex='0'], input:not([type=hidden]), select"))
+        .filter(element => !element.closest("[hidden]") && element.offsetParent !== null);
+    }
+    function onKnob(action) {
+      if (document.querySelector(".modal-backdrop.open") && action === "back") { closeModals(); return; }
+      const elements = focusableElements();
+      if (!elements.length) return;
+      if (action === "next" || action === "prev") {
+        document.querySelectorAll(".knob-focus").forEach(node => node.classList.remove("knob-focus"));
+        knobIndex = (knobIndex + (action === "next" ? 1 : -1) + elements.length) % elements.length;
+        elements[knobIndex].classList.add("knob-focus");
+        elements[knobIndex].scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      } else if (action === "select") {
+        const target = elements[knobIndex >= 0 ? knobIndex : 0];
+        target.click();
+        target.focus();
+      } else if (action === "back") {
+        closeModals();
+      }
+    }
+    window.onKnob = onKnob;
+
+    document.querySelectorAll(".mode-button").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    document.getElementById("clock").addEventListener("click", () => { state.clock24 = !state.clock24; saveState(); updateClock(); });
+    document.getElementById("open-drawer").addEventListener("click", () => openModal("drawer-modal"));
+    document.getElementById("open-customize").addEventListener("click", () => openModal("customize-modal"));
+    document.getElementById("add-tile").addEventListener("click", () => { openModal("customize-modal"); switchPanel("add"); });
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeModals));
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModals(); }));
+    document.getElementById("app-search").addEventListener("input", renderDrawer);
+    document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
+      category = button.dataset.category;
+      document.querySelectorAll("[data-category]").forEach(tab => tab.classList.toggle("active", tab === button));
+      renderDrawer();
+    }));
+    document.getElementById("toggle-frames").addEventListener("click", () => {
+      state.frames = !state.frames;
+      saveState();
+      applyStyle();
+      renderDrawer();
+    });
+    document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click", () => switchPanel(button.dataset.panel)));
+    document.getElementById("choose-installed").addEventListener("click", () => {
+      choosingForForm = true;
+      closeModals();
+      openModal("drawer-modal");
+    });
+    document.getElementById("save-app").addEventListener("click", saveFormApp);
+    document.getElementById("icon-style").addEventListener("change", event => { state.iconStyle = event.target.value; saveState(); applyStyle(); });
+    document.getElementById("label-visibility").addEventListener("change", event => { state.labels = event.target.value; saveState(); applyStyle(); });
+    [["corner-radius", "cornerRadius"], ["border-size", "borderSize"], ["glow-size", "glow"], ["opacity-size", "opacity"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("input", event => { state[key] = Number(event.target.value); saveState(); applyStyle(); });
+    });
+    document.getElementById("next-city").addEventListener("click", () => {
+      state.cityIndex = (state.cityIndex + 1) % cities.length;
+      saveState();
+      loadWeather(true);
+      const city = cities[state.cityIndex];
+      updateMap({ coords: { latitude: city.lat, longitude: city.lon } });
+    });
+    document.getElementById("refresh-weather").addEventListener("click", () => loadWeather(false));
+    document.getElementById("center-gps").addEventListener("click", () => {
+      if (currentPosition && map) map.setView([currentPosition.coords.latitude, currentPosition.coords.longitude], 14);
+      else locateMap();
+    });
+    document.getElementById("open-waze").addEventListener("click", () => launchApp("com.waze"));
+    document.getElementById("prev-track").addEventListener("click", () => { trackIndex = (trackIndex + tracks.length - 1) % tracks.length; trackSeconds = 0; updateTrack(); });
+    document.getElementById("next-track").addEventListener("click", () => { trackIndex = (trackIndex + 1) % tracks.length; trackSeconds = 0; updateTrack(); });
+    document.getElementById("toggle-play").addEventListener("click", event => {
+      playing = !playing;
+      event.currentTarget.textContent = playing ? "Ⅱ" : "▶";
+      document.getElementById("equalizer").classList.toggle("paused", !playing);
+    });
+    document.getElementById("seek").addEventListener("input", event => {
+      trackSeconds = Math.round(Number(event.target.value) / 100 * currentTrack().duration);
+      updateTrack();
+    });
+    document.getElementById("tile-track").addEventListener("wheel", event => {
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault();
+        event.currentTarget.scrollLeft += event.deltaY;
+      }
+    }, { passive: false });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") { closeModals(); return; }
+      if (["ArrowRight", "ArrowDown"].includes(event.key)) { event.preventDefault(); onKnob("next"); }
+      else if (["ArrowLeft", "ArrowUp"].includes(event.key)) { event.preventDefault(); onKnob("prev"); }
+      else if (event.key === "Enter" && document.activeElement === document.body) onKnob("select");
+    });
+    setInterval(() => {
+      updateClock();
+      if (playing) {
+        trackSeconds++;
+        if (trackSeconds >= currentTrack().duration) { trackIndex = (trackIndex + 1) % tracks.length; trackSeconds = 0; }
+        updateTrack();
+      }
+    }, 1000);
+    setDaypart();
+    updateClock();
+    setMode(state.mode);
+    applyStyle();
+    renderHome();
+    renderSidebar();
+    updateTrack();
+    loadWeather(false);
+    locateMap();
+    weatherTimer = setInterval(() => loadWeather(false), 600000);
+  })();
+  </script>
+</body>
+</html>
