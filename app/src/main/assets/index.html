@@ -74,6 +74,10 @@
     .tile-footer .dot { display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .media-cover { height: 158px; border-radius: 13px; margin-bottom: 17px; display: grid; place-items: center; overflow: hidden; position: relative; background: radial-gradient(circle at 50% 38%, rgba(94,187,235,.35), transparent 45%), linear-gradient(145deg,#28394b,#0c1520 72%); border: 1px solid rgba(210,229,243,.17); }
     .album-art { font-size: 62px; filter: drop-shadow(0 7px 16px rgba(0,0,0,.5)); }
+    .album-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-state { color: var(--accent); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+    .media-cover.waiting:after { content: "WAITING FOR PLAYBACK"; position: absolute; left: 18px; right: 18px; bottom: 18px; text-align: center; color: #9eb1c2; font-size: 8px; letter-spacing: .15em; }
+    .access-media { border: 1px solid rgba(var(--accent-rgb),.28); border-radius: 7px; background: rgba(var(--accent-rgb),.07); color: #bfe5ff; padding: 7px 9px; font-size: 8px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
     .album-glint { position: absolute; inset: 0; background: linear-gradient(125deg, transparent 35%, rgba(255,255,255,.11) 35.5%, transparent 36.5%); }
     .track-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-artist { color: #91a1b1; font-size: 11px; margin-top: 5px; }
@@ -238,20 +242,20 @@
             <div class="tile-head"><span class="tile-kicker">Media</span><span class="equalizer" id="equalizer"><i></i><i></i><i></i><i></i></span></div>
             <div class="tile-divider"></div>
             <div class="tile-content">
-              <div class="media-cover"><span class="album-art" id="album-art">🌌</span><span class="album-glint"></span></div>
-              <div class="track-title" id="track-title">Night Drive</div>
-              <div class="track-artist" id="track-artist">Neon Coast</div>
+              <div class="media-cover waiting" id="media-cover"><span class="album-art" id="album-art">♪</span><span class="album-glint"></span></div>
+              <div class="track-title" id="track-title">Waiting for Android media</div>
+              <div class="track-artist" id="track-artist">Start Spotify, YouTube Music or another player</div>
               <div class="seek-wrap">
-                <input class="seek-bar" id="seek" type="range" min="0" max="100" value="24" aria-label="Track position">
-                <div class="seek-times"><span id="elapsed">0:42</span><span id="duration">3:18</span></div>
+                <input class="seek-bar" id="seek" type="range" min="0" max="100" value="0" aria-label="Track position" disabled>
+                <div class="seek-times"><span id="elapsed">Android playback</span><span id="duration">LIVE</span></div>
               </div>
               <div class="media-controls">
                 <button class="control" id="prev-track" aria-label="Previous track">◀|</button>
-                <button class="control play" id="toggle-play" aria-label="Play or pause">Ⅱ</button>
+                <button class="control play" id="toggle-play" aria-label="Play or pause">▶</button>
                 <button class="control" id="next-track" aria-label="Next track">|▶</button>
               </div>
             </div>
-            <div class="tile-footer"><span>Now playing</span><span>Sample</span></div>
+            <div class="tile-footer"><span class="media-state" id="media-state">No active media</span><button class="access-media" id="media-access">Enable access</button></div>
           </article>
           <article class="tile" data-built-in="weather" tabindex="0">
             <div class="tile-head"><span class="tile-kicker">Global Weather</span><span class="tile-menu">⌁</span></div>
@@ -362,12 +366,6 @@
       { name: "Ādaži", lat: 57.0758, lon: 24.3214 },
       { name: "Jūrmala", lat: 56.968, lon: 23.7704 }
     ];
-    const tracks = [
-      { title: "Night Drive", artist: "Neon Coast", art: "🌌", duration: 198 },
-      { title: "Blue Horizon", artist: "The Satellites", art: "🌊", duration: 224 },
-      { title: "Afterglow", artist: "Mira Sol", art: "🌅", duration: 187 },
-      { title: "City Lights", artist: "Parallel Lines", art: "🌃", duration: 205 }
-    ];
     const defaults = {
       mode: "personal", cityIndex: 0, clock24: true, iconStyle: "angled",
       cornerRadius: 22, borderSize: 1, glow: 62, opacity: 94, labels: "shown",
@@ -381,9 +379,6 @@
     let mapMarker = null;
     let currentPosition = null;
     let weatherTimer = null;
-    let trackIndex = 0;
-    let playing = true;
-    let trackSeconds = 42;
     let editIndex = null;
     let choosingForForm = false;
 
@@ -633,17 +628,45 @@
       switchPanel("tiles");
       toast(label + " saved");
     }
-    function currentTrack() { return tracks[trackIndex]; }
-    function updateTrack() {
-      const track = currentTrack();
-      document.getElementById("track-title").textContent = track.title;
-      document.getElementById("track-artist").textContent = track.artist;
-      document.getElementById("album-art").textContent = track.art;
-      document.getElementById("duration").textContent = formatTime(track.duration);
-      document.getElementById("seek").value = Math.round(trackSeconds / track.duration * 100);
-      document.getElementById("elapsed").textContent = formatTime(trackSeconds);
+    function pollNowPlaying() {
+      if (!(window.Android && typeof window.Android.getNowPlaying === "function")) return;
+      try {
+        const media = JSON.parse(window.Android.getNowPlaying());
+        const access = document.getElementById("media-access");
+        access.textContent = media.enabled ? "Notification access" : "Enable access";
+        access.hidden = media.enabled;
+        const cover = document.getElementById("media-cover");
+        const equalizer = document.getElementById("equalizer");
+        const play = document.getElementById("toggle-play");
+        if (media.active && media.title) {
+          cover.classList.remove("waiting");
+          document.getElementById("track-title").textContent = media.title;
+          document.getElementById("track-artist").textContent = media.artist || media.album || "Android media";
+          document.getElementById("album-art").innerHTML = media.art
+            ? `<img src="${escapeHtml(media.art)}" alt="">`
+            : "♪";
+          document.getElementById("media-state").textContent = media.playing ? "Playing · Android" : "Paused · Android";
+          document.getElementById("elapsed").textContent = media.packageName ? media.packageName : "Android playback";
+          document.getElementById("duration").textContent = "LIVE";
+          play.textContent = media.playing ? "Ⅱ" : "▶";
+          equalizer.classList.toggle("paused", !media.playing);
+          return;
+        }
+        cover.classList.add("waiting");
+        document.getElementById("track-title").textContent = "Waiting for Android media";
+        document.getElementById("track-artist").textContent = media.enabled
+          ? "Start Spotify, YouTube Music or another player"
+          : "Enable notification access to show now-playing";
+        document.getElementById("album-art").textContent = "♪";
+        document.getElementById("media-state").textContent = "No active media";
+        document.getElementById("elapsed").textContent = "Android playback";
+        document.getElementById("duration").textContent = "LIVE";
+        play.textContent = "▶";
+        equalizer.classList.add("paused");
+      } catch (error) {
+        console.warn("Could not read Android media state", error);
+      }
     }
-    function formatTime(seconds) { return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0"); }
     function iconForCode(code) {
       if (code === 0) return "☀";
       if ([1, 2].includes(code)) return "🌤";
@@ -803,16 +826,25 @@
       else locateMap();
     });
     document.getElementById("open-waze").addEventListener("click", () => launchApp("com.waze"));
-    document.getElementById("prev-track").addEventListener("click", () => { trackIndex = (trackIndex + tracks.length - 1) % tracks.length; trackSeconds = 0; updateTrack(); });
-    document.getElementById("next-track").addEventListener("click", () => { trackIndex = (trackIndex + 1) % tracks.length; trackSeconds = 0; updateTrack(); });
-    document.getElementById("toggle-play").addEventListener("click", event => {
-      playing = !playing;
-      event.currentTarget.textContent = playing ? "Ⅱ" : "▶";
-      document.getElementById("equalizer").classList.toggle("paused", !playing);
+    document.getElementById("prev-track").addEventListener("click", () => {
+      if (window.Android) window.Android.mediaControl("prev");
+      else toast("Android media control is unavailable");
     });
-    document.getElementById("seek").addEventListener("input", event => {
-      trackSeconds = Math.round(Number(event.target.value) / 100 * currentTrack().duration);
-      updateTrack();
+    document.getElementById("next-track").addEventListener("click", () => {
+      if (window.Android) window.Android.mediaControl("next");
+      else toast("Android media control is unavailable");
+    });
+    document.getElementById("toggle-play").addEventListener("click", event => {
+      if (window.Android) window.Android.mediaControl("play");
+      else toast("Android media control is unavailable");
+      setTimeout(pollNowPlaying, 250);
+    });
+    document.getElementById("media-access").addEventListener("click", () => {
+      if (window.Android && typeof window.Android.openMediaAccessSettings === "function") {
+        window.Android.openMediaAccessSettings();
+      } else {
+        toast("Open Android notification access settings");
+      }
     });
     document.getElementById("tile-track").addEventListener("wheel", event => {
       if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
@@ -828,11 +860,7 @@
     });
     setInterval(() => {
       updateClock();
-      if (playing) {
-        trackSeconds++;
-        if (trackSeconds >= currentTrack().duration) { trackIndex = (trackIndex + 1) % tracks.length; trackSeconds = 0; }
-        updateTrack();
-      }
+      pollNowPlaying();
     }, 1000);
     setDaypart();
     updateClock();
@@ -840,7 +868,7 @@
     applyStyle();
     renderHome();
     renderSidebar();
-    updateTrack();
+    pollNowPlaying();
     loadWeather(false);
     locateMap();
     weatherTimer = setInterval(() => loadWeather(false), 600000);

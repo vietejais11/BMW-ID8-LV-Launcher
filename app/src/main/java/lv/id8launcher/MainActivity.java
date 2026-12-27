@@ -2,6 +2,7 @@ package lv.id8launcher;
 
 import android.Manifest;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -10,6 +11,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -21,6 +23,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.app.PendingIntent;
+import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -188,6 +192,39 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> Toast.makeText(
                     MainActivity.this, message == null ? "" : message,
                     Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public String getNowPlaying() {
+            SharedPreferences media = getSharedPreferences("id8_media", MODE_PRIVATE);
+            JSONObject result = new JSONObject();
+            try {
+                result.put("enabled", NotificationMediaService.isAccessEnabled(MainActivity.this));
+                result.put("active", media.getBoolean("active", false));
+                result.put("title", media.getString("title", ""));
+                result.put("artist", media.getString("artist", ""));
+                result.put("album", media.getString("album", ""));
+                result.put("packageName", media.getString("packageName", ""));
+                result.put("art", media.getString("art", ""));
+                result.put("playing", media.getBoolean("playing", false));
+            } catch (JSONException exception) {
+                Log.w("ID8Launcher", "Could not serialize media state", exception);
+            }
+            return result.toString();
+        }
+
+        @JavascriptInterface
+        public void mediaControl(String action) {
+            NotificationMediaService.control(action);
+        }
+
+        @JavascriptInterface
+        public void openMediaAccessSettings() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            });
         }
 
         @JavascriptInterface
