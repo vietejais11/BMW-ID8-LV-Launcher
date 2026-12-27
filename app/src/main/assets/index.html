@@ -55,6 +55,7 @@
     .top-actions .top-close { font-size: 48px; font-weight: 300; }
     .carousel-wrap { display: none !important; }
     .mode-switch { position: fixed !important; z-index: 10; left: 92px !important; right: 0; bottom: 0; top: 64px !important; transform: none !important; height: auto; display: grid !important; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 8px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #020409 !important; overflow: hidden; }
+    .mode-switch { display: none !important; }
     .mode-button { position: relative; height: 100%; border: 1px solid rgba(224,239,250,.5) !important; border-radius: 0 !important; padding: 13px 12px !important; text-align: left; align-self: stretch; color: #fff !important; background: #27303a; overflow: hidden; font-size: 15px !important; letter-spacing: .02em; box-shadow: none !important; }
     .mode-button:before { content: ""; position: absolute; inset: 0; opacity: .95; background: linear-gradient(145deg, transparent 0 38%, rgba(255,255,255,.16) 39%, transparent 40%), linear-gradient(45deg, transparent 0 58%, rgba(255,255,255,.12) 58.5%, transparent 59.5%); }
     .mode-button:after { content: ""; position: absolute; z-index: -1; inset: -20%; background: var(--card-art); transform: rotate(0deg); }
@@ -81,6 +82,32 @@
     .app-deck-card.app-card { flex-direction: column; }
     .app-deck-card.app-card img { z-index: 1; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.38)); }
     .app-deck-card.app-card strong { z-index: 1; position: absolute; left: 12px; right: 12px; bottom: 12px; color: #f4f7fa; font-size: 11px; font-weight: 500; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
+    .home-deck { position: fixed; z-index: 10; left: 92px; right: 0; top: 64px; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); grid-template-columns: none; gap: 8px; overflow-x: auto; overflow-y: hidden; background: #020409; scrollbar-width: none; }
+    .home-deck::-webkit-scrollbar { display: none; }
+    .home-tile { position: relative; min-width: 190px; height: 100%; border: 1px solid rgba(207,226,240,.38); border-radius: 0; padding: 14px; overflow: hidden; background: linear-gradient(145deg,#1a2938,#080d13); color: #edf5fa; text-align: left; cursor: pointer; box-shadow: inset 0 1px rgba(255,255,255,.06); }
+    .home-tile:before { content: ""; position: absolute; left: -28px; bottom: -28px; width: 76px; height: 76px; border: 2px solid rgba(var(--accent-rgb),.44); clip-path: polygon(0 0,100% 100%,0 100%); background: rgba(var(--accent-rgb),.08); }
+    .home-tile:after { content: ""; position: absolute; right: -24px; top: -24px; width: 68px; height: 68px; border: 2px solid rgba(var(--accent-rgb),.32); clip-path: polygon(0 0,100% 0,100% 100%); }
+    .home-tile.feature-nav { background: linear-gradient(145deg,#172637,#0a111a); }
+    .home-tile.feature-weather { background: linear-gradient(145deg,#1d4665,#0a1824); }
+    .home-tile.feature-music { background: linear-gradient(145deg,#342b3e,#0d1119); }
+    .home-tile.feature-modes { background: linear-gradient(135deg,#b4a96f,#4f5e66 44%,#8797a2 45%,#263640); }
+    .home-tile.feature-add { background: linear-gradient(145deg,#182431,#090d12); }
+    .home-tile.app-home-tile { background: linear-gradient(145deg,#313a42,#11161b); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .home-tile.app-home-tile img { width: clamp(64px, 19vh, 102px); height: clamp(64px, 19vh, 102px); object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.48)); z-index: 1; }
+    .home-tile.app-home-tile .app-fallback { font-size: clamp(38px, 9vh, 64px); z-index: 1; }
+    .home-tile.app-home-tile strong { position: absolute; left: 14px; right: 14px; bottom: 18px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; z-index: 2; }
+    .home-tile-title { position: absolute; left: 16px; top: 16px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; z-index: 2; }
+    .home-tile-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(42px, 10vh, 74px); color: rgba(235,246,252,.92); text-shadow: 0 12px 20px rgba(0,0,0,.34); }
+    .home-tile-sub { position: absolute; left: 16px; bottom: 16px; color: #9fb1bf; font-size: 10px; z-index: 2; }
+    .feature-stage { position: fixed; z-index: 9; left: 92px; right: 0; top: 64px; bottom: 0; display: none; background: #020409; }
+    .feature-stage.open { display: block; }
+    .feature-stage .carousel-wrap { width: 100%; height: 100%; display: flex !important; justify-content: stretch; }
+    .feature-stage .carousel { height: 100%; width: 100%; align-items: stretch; padding: 8px; gap: 8px; }
+    .feature-stage .tile { height: 100%; min-height: 0; flex: 0 0 48%; width: 48%; border-radius: 0; }
+    .feature-stage .carousel-hint { display: none; }
+    .modes-stage { position: fixed; z-index: 9; left: 92px; right: 0; top: 64px; bottom: 0; display: none; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 0; background: #020409; }
+    .modes-stage.open { display: grid; }
+    .modes-stage .mode-button { height: 100%; font-size: 14px; border: 1px solid rgba(224,239,250,.5); background: #263640; color: #fff; text-align: left; padding: 14px; text-transform: uppercase; }
     .app-shell { height: 100%; display: flex; padding: 22px 26px 20px 20px; gap: 22px; }
     .sidebar { width: 88px; flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 5px 0; }
     .brand { width: 58px; height: 46px; position: relative; margin-bottom: 3px; display: grid; place-items: center; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
@@ -249,7 +276,15 @@
     }
     @media (max-height: 480px) {
       .app-shell { padding-top: 10px; padding-bottom: 8px; }
-      .topbar { height: 45px; }
+      .sidebar { width: 92px; flex-basis: 92px; height: 100%; padding: 48px 0 8px !important; }
+      .side-button { min-height: 52px; }
+      .topbar { height: 50px; padding-top: 10px; }
+      .top-actions { top: 60px; }
+      .status-icon { font-size: 16px; }
+      .clock { min-width: 72px; font-size: 19px; }
+      .home-deck { left: 92px; right: 0; top: 50px; bottom: 0; grid-auto-columns: minmax(180px, 1fr); gap: 6px; }
+      .feature-stage, .modes-stage { left: 92px; right: 0; top: 50px; bottom: 0; }
+      .home-tile { min-width: 180px; }
       .tile { height: calc(100vh - 85px); min-height: 300px; }
       .carousel { padding-top: 10px; padding-bottom: 15px; }
       .media-cover { height: 115px; margin-bottom: 10px; }
@@ -358,21 +393,19 @@
       </section>
     </main>
   </div>
-  <div class="app-deck" id="app-deck" aria-label="Application tiles">
-    <button class="app-deck-card" data-deck-slot="0"><span>+</span></button>
-    <button class="app-deck-card" data-deck-slot="1"><span>+</span></button>
-    <button class="app-deck-card" data-deck-slot="2"><span>+</span></button>
-    <button class="app-deck-card" data-deck-slot="3"><span>+</span></button>
+  <div class="home-deck" id="home-deck" aria-label="Launcher tiles"></div>
+  <div class="feature-stage" id="feature-stage"></div>
+  <div class="modes-stage" id="modes-stage" aria-label="Display modes">
+    <button class="mode-button active" data-mode="personal">PERSONAL</button>
+    <button class="mode-button" data-mode="sport">SPORT</button>
+    <button class="mode-button" data-mode="efficient">EFFICIENT</button>
+    <button class="mode-button" data-mode="expressive">EXPRESSIVE</button>
   </div>
   <div class="modal-backdrop" id="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <section class="modal">
       <div class="modal-head"><div class="modal-title" id="drawer-title">Applications</div><button class="close-button" data-close aria-label="Close">×</button></div>
       <div class="modal-tools">
-        <input type="search" id="app-search" placeholder="Search installed apps…" autocomplete="off">
-        <div class="category-tabs" id="category-tabs">
-          <button class="active" data-category="all">All</button><button data-category="android">Android</button><button data-category="system">System</button>
-        </div>
-        <button class="action-button" id="toggle-frames">Angled frames: On</button>
+        <button class="action-button" id="show-hidden-apps">Show hidden apps</button>
       </div>
       <div class="drawer-list" id="drawer-list"></div>
     </section>
@@ -443,7 +476,7 @@
       mode: "personal", cityIndex: 0, clock24: true, iconStyle: "angled",
       cornerRadius: 22, borderSize: 1, glow: 62, opacity: 94, labels: "shown",
       frames: true, builtins: { media: true, weather: true, map: true },
-      homeApps: [], sideApps: []
+      homeApps: [], sideApps: [], hiddenApps: []
     };
     let state = loadState();
     let installedApps = getInstalledApps();
@@ -454,6 +487,7 @@
     let weatherTimer = null;
     let editIndex = null;
     let choosingForForm = false;
+    let showHiddenApps = false;
 
     function loadState() {
       try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); }
@@ -508,16 +542,19 @@
       document.documentElement.style.setProperty("--tile-opacity", String(state.opacity / 100));
       document.documentElement.style.setProperty("--label-opacity", state.labels === "subtle" ? ".5" : "1");
       document.getElementById("app-shell").className = "app-shell " + state.iconStyle + (state.labels === "subtle" ? " label-hidden" : "");
-      document.getElementById("toggle-frames").textContent = "Angled frames: " + (state.frames ? "On" : "Off");
       document.querySelectorAll(".icon-frame").forEach(node => node.className = "app-tile-icon icon-frame");
       ["icon-style", "corner-radius", "border-size", "glow-size", "opacity-size", "label-visibility"].forEach((id, index) => {
         const input = document.getElementById(id);
         if (input) input.value = [state.iconStyle, state.cornerRadius, state.borderSize, state.glow, state.opacity, state.labels][index];
       });
-      document.getElementById("radius-value").textContent = state.cornerRadius + "px";
-      document.getElementById("border-value").textContent = state.borderSize + "px";
-      document.getElementById("glow-value").textContent = state.glow + "%";
-      document.getElementById("opacity-value").textContent = state.opacity + "%";
+      const radiusValue = document.getElementById("radius-value");
+      if (radiusValue) radiusValue.textContent = state.cornerRadius + "px";
+      const borderValue = document.getElementById("border-value");
+      if (borderValue) borderValue.textContent = state.borderSize + "px";
+      const glowValue = document.getElementById("glow-value");
+      if (glowValue) glowValue.textContent = state.glow + "%";
+      const opacityValue = document.getElementById("opacity-value");
+      if (opacityValue) opacityValue.textContent = state.opacity + "%";
     }
     function setMode(mode) {
       if (!modes[mode]) return;
@@ -571,25 +608,28 @@
       requestAnimationFrame(() => { if (map) map.invalidateSize(); });
     }
     function renderAppDeck() {
-      const cards = document.querySelectorAll("[data-deck-slot]");
-      cards.forEach((card, index) => {
-        const app = state.homeApps[index];
-        card.className = "app-deck-card";
-        if (app) {
-          const source = findApp(app.packageName);
-          card.classList.add("app-card");
-          card.innerHTML = source.icon
-            ? `<img src="${escapeHtml(source.icon)}" alt=""><strong>${escapeHtml(app.label)}</strong>`
-            : `<span>${escapeHtml(app.icon || app.label.slice(0, 1))}</span><strong>${escapeHtml(app.label)}</strong>`;
-          card.onclick = () => launchApp(app.packageName);
-        } else {
-          card.innerHTML = "<span>+</span>";
-          card.onclick = () => {
-            openModal("customize-modal");
-            switchPanel("add");
-          };
-        }
-      });
+      const deck = document.getElementById("home-deck");
+      if (!deck) return;
+      const featureTiles = [
+        { kind: "nav", title: "NAVIGATION", icon: "⌖", sub: "Open live map" },
+        { kind: "weather", title: "WEATHER", icon: "☁", sub: "Global forecast" },
+        { kind: "music", title: "MUSIC", icon: "♫", sub: "Android now playing" },
+        { kind: "modes", title: "MODES", icon: "◫", sub: "Display themes" },
+        { kind: "add", title: "ADD TILE", icon: "+", sub: "Choose an app" }
+      ];
+      deck.innerHTML = featureTiles.map(feature => `<button class="home-tile feature-${feature.kind}" data-home-feature="${feature.kind}">
+        <span class="home-tile-title">${feature.title}</span><span class="home-tile-icon">${feature.icon}</span><span class="home-tile-sub">${feature.sub}</span>
+      </button>`).join("") + state.homeApps.map(app => {
+        const source = findApp(app.packageName);
+        const icon = app.icon
+          ? `<span class="app-fallback">${escapeHtml(app.icon)}</span>`
+          : source.icon
+            ? `<img src="${escapeHtml(source.icon)}" alt="">`
+            : `<span class="app-fallback">${escapeHtml(app.label.slice(0, 1))}</span>`;
+        return `<button class="home-tile app-home-tile" data-app-package="${escapeHtml(app.packageName)}">${icon}<strong>${escapeHtml(app.label)}</strong></button>`;
+      }).join("");
+      deck.querySelectorAll("[data-home-feature]").forEach(button => button.addEventListener("click", () => openFeature(button.dataset.homeFeature)));
+      deck.querySelectorAll("[data-app-package]").forEach(button => button.addEventListener("click", () => launchApp(button.dataset.appPackage)));
     }
     function makeSideButton(app) {
       const button = document.createElement("button");
@@ -648,33 +688,76 @@
       saveState();
       renderHome();
       renderSidebar();
+      document.querySelector(".mode-switch").style.display = "none";
+      document.getElementById("home-deck").style.display = "grid";
     }
     function openModal(id) {
       document.getElementById(id).classList.add("open");
       if (id === "drawer-modal") {
-        document.getElementById("app-search").focus();
         renderDrawer();
       }
+    }
+    function openFeature(kind) {
+      const deck = document.getElementById("home-deck");
+      const stage = document.getElementById("feature-stage");
+      const modes = document.getElementById("modes-stage");
+      deck.style.display = "none";
+      modes.classList.remove("open");
+      if (kind === "modes") {
+        stage.classList.remove("open");
+        modes.classList.add("open");
+        return;
+      }
+      if (kind === "add") {
+        openModal("customize-modal");
+        switchPanel("add");
+        return;
+      }
+      stage.appendChild(document.querySelector(".carousel-wrap"));
+      stage.classList.add("open");
+      stage.querySelector(".carousel-wrap").style.display = "flex";
+      const targetName = kind === "nav" ? "map" : kind === "weather" ? "weather" : kind === "music" ? "media" : null;
+      if (targetName) {
+        const target = document.querySelector(`[data-built-in="${targetName}"]`);
+        if (target) target.scrollIntoView({ block: "nearest", inline: "start", behavior: "smooth" });
+      }
+    }
+    function closeFeature() {
+      document.getElementById("home-deck").style.display = "grid";
+      document.getElementById("feature-stage").classList.remove("open");
+      document.getElementById("modes-stage").classList.remove("open");
+      document.querySelector(".main").appendChild(document.querySelector(".carousel-wrap"));
     }
     function closeModals() {
       document.querySelectorAll(".modal-backdrop.open").forEach(modal => modal.classList.remove("open"));
     }
     function renderDrawer() {
-      const search = document.getElementById("app-search").value.trim().toLowerCase();
-      const apps = installedApps.filter(app => {
-        const matchesSearch = (app.label + " " + app.packageName).toLowerCase().includes(search);
-        const matchesCategory = category === "all" || (category === "system" ? app.system : !app.system);
-        return matchesSearch && matchesCategory;
-      });
+      const apps = installedApps.filter(app =>
+        showHiddenApps || !state.hiddenApps.includes(app.packageName));
       const list = document.getElementById("drawer-list");
       list.innerHTML = apps.map(app => `<div class="app-row"><div class="app-row-icon icon-frame">${iconMarkup(app)}</div>
         <div class="app-row-info"><div class="app-row-label">${escapeHtml(app.label)}</div><div class="app-row-package">${escapeHtml(app.packageName)}</div></div>
-        <div class="app-row-actions"><button data-pin="side" data-package="${escapeHtml(app.packageName)}">+Side</button><button data-pin="home" data-package="${escapeHtml(app.packageName)}">+Home</button></div></div>`).join("");
-      if (!apps.length) list.innerHTML = '<div class="empty-state">No matching apps found.</div>';
+        <div class="app-row-actions"><button data-pin="side" data-package="${escapeHtml(app.packageName)}">+Side</button><button data-pin="home" data-package="${escapeHtml(app.packageName)}">+Home</button><button data-hide="${escapeHtml(app.packageName)}">${state.hiddenApps.includes(app.packageName) ? "Show" : "Hide"}</button></div></div>`).join("");
+      if (!apps.length) list.innerHTML = '<div class="empty-state">No visible apps.</div>';
       list.querySelectorAll("[data-pin]").forEach(button => button.addEventListener("click", () => pinApp(button.dataset.package, button.dataset.pin)));
+      list.querySelectorAll("[data-hide]").forEach(button => button.addEventListener("click", () => {
+        const packageName = button.dataset.hide;
+        if (state.hiddenApps.includes(packageName)) {
+          state.hiddenApps = state.hiddenApps.filter(name => name !== packageName);
+        } else {
+          state.hiddenApps.push(packageName);
+        }
+        saveState();
+        renderDrawer();
+        toast(state.hiddenApps.includes(packageName) ? "App hidden" : "App visible");
+      }));
       list.querySelectorAll(".app-row-info").forEach(info => info.addEventListener("click", () => {
-        if (!choosingForForm) return;
-        const app = findApp(info.closest(".app-row").querySelector("[data-package]")?.dataset.package);
+        const packageName = info.closest(".app-row").querySelector("[data-package]")?.dataset.package;
+        if (!choosingForForm) {
+          launchApp(packageName);
+          return;
+        }
+        const app = findApp(packageName);
         if (!app.label) return;
         choosingForForm = false;
         document.getElementById("form-label").value = app.label;
@@ -879,17 +962,21 @@
 
     document.querySelectorAll(".mode-button").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
     document.getElementById("menu-button").addEventListener("click", () => {
-      document.getElementById("app-deck").classList.remove("visible");
-      document.querySelector(".mode-switch").style.display = "grid";
+      closeFeature();
+      document.getElementById("home-deck").style.display = "grid";
+      document.querySelector(".mode-switch").style.display = "none";
     });
     document.getElementById("open-drawer").addEventListener("click", () => {
-      document.querySelector(".mode-switch").style.display = "none";
-      document.getElementById("app-deck").classList.add("visible");
+      closeFeature();
+      openModal("drawer-modal");
     });
     document.getElementById("sidebar-media").addEventListener("click", () => openModal("drawer-modal"));
     document.getElementById("sidebar-com").addEventListener("click", () => openModal("drawer-modal"));
     document.getElementById("sidebar-nav").addEventListener("click", () => launchApp("com.waze"));
-    document.getElementById("screen-close").addEventListener("click", closeModals);
+    document.getElementById("screen-close").addEventListener("click", () => {
+      closeModals();
+      closeFeature();
+    });
     document.getElementById("screen-star").addEventListener("click", event => {
       event.currentTarget.textContent = event.currentTarget.textContent === "☆" ? "★" : "☆";
     });
@@ -899,16 +986,9 @@
     document.getElementById("add-tile").addEventListener("click", () => { openModal("customize-modal"); switchPanel("add"); });
     document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", closeModals));
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => { if (event.target === backdrop) closeModals(); }));
-    document.getElementById("app-search").addEventListener("input", renderDrawer);
-    document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
-      category = button.dataset.category;
-      document.querySelectorAll("[data-category]").forEach(tab => tab.classList.toggle("active", tab === button));
-      renderDrawer();
-    }));
-    document.getElementById("toggle-frames").addEventListener("click", () => {
-      state.frames = !state.frames;
-      saveState();
-      applyStyle();
+    document.getElementById("show-hidden-apps").addEventListener("click", event => {
+      showHiddenApps = !showHiddenApps;
+      event.currentTarget.textContent = showHiddenApps ? "Hide hidden apps" : "Show hidden apps";
       renderDrawer();
     });
     document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click", () => switchPanel(button.dataset.panel)));
